@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>校享仓 · 校园闲置循环</title>
+<style>
+:root{
+  --green:#0F6E56; --green2:#1D9E75; --green50:#E1F5EE; --amber:#BA7517;
+  --amber50:#FAEEDA; --bg:#F7F9F7; --card:#FFFFFF; --ink:#1A2622;
+  --muted:#5F6B66; --line:#E3EAE6; --red:#C0392B;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#E9EEEB; color:var(--ink); font-size:14px; line-height:1.6;
+  display:flex; align-items:center; justify-content:center;
+}
+#phone{
+  width:100%; max-width:430px; height:100vh; max-height:900px;
+  background:var(--bg); position:relative; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+@media(min-width:480px){
+  #phone{height:860px; border-radius:28px; box-shadow:0 18px 50px rgba(15,110,86,.18); border:6px solid #fff}
+  body::before{content:"建议在手机端预览 · 校享仓产品原型";position:fixed;left:24px;top:24px;color:#6E7B75;font-size:13px}
+}
+.topbar{
+  flex:0 0 auto; height:52px; background:var(--card); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:10px; padding:0 16px; position:relative; z-index:5;
+}
+.topbar .back{font-size:20px;width:28px;cursor:pointer;color:var(--green);flex:0 0 auto}
+.topbar h1{font-size:17px;font-weight:600;flex:1;text-align:center}
+.topbar .right{font-size:13px;color:var(--green);min-width:28px;text-align:right;cursor:pointer}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:2px}
+.page{display:none;min-height:100%}
+.page.on{display:block}
+.tabbar{
+  flex:0 0 auto; height:58px; background:var(--card); border-top:1px solid var(--line);
+  display:flex; align-items:stretch; z-index:6;
+}
+.tabbar div{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px; color:var(--muted); font-size:11px; cursor:pointer; user-select:none;
+}
+.tabbar div.active{color:var(--green);font-weight:600}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar .add{
+  width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:-18px;
+  box-shadow:0 4px 12px rgba(15,110,86,.3)
+}
+.wrap{padding:14px}
+.searchbar{display:flex;gap:8px;margin-bottom:12px}
+.searchbar input{
+  flex:1;border:1px solid var(--line);background:#fff;border-radius:20px;padding:9px 14px;font-size:14px;outline:none
+}
+.searchbar button{background:var(--green);color:#fff;border:none;border-radius:20px;padding:0 16px;font-size:14px;cursor:pointer}
+.banner{
+  background:var(--green);color:#fff;border-radius:14px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden
+}
+.banner h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.banner p{font-size:12px;opacity:.9}
+.banner .deco{position:absolute;right:-10px;bottom:-18px;font-size:88px;opacity:.16}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 2px;text-align:center;cursor:pointer}
+.cat .ic{font-size:20px;display:block}
+.cat span{font-size:11px;color:var(--muted)}
+.seg{display:flex;background:#EDF1EE;border-radius:10px;padding:3px;margin-bottom:12px}
+.seg div{flex:1;text-align:center;padding:7px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:13px}
+.seg div.active{background:#fff;color:var(--green);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.tag{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:var(--green);font-size:10px;padding:2px 7px;border-radius:8px;font-weight:600}
+.fav{position:absolute;right:8px;top:8px;font-size:18px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.2)}
+.fav.on{color:#E74C3C}
+.item .body{padding:9px}
+.item .name{font-size:13px;font-weight:500;line-height:1.4;height:36px;overflow:hidden}
+.item .row{display:flex;justify-content:space-between;align-items:end;margin-top:6px}
+.price{color:var(--amber);font-weight:700;font-size:16px}
+.price small{font-size:11px;font-weight:400;color:var(--muted)}
+.cond{font-size:10px;color:var(--muted);background:#F2F5F3;padding:1px 6px;border-radius:6px}
+.seller{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:11px;color:var(--muted)}
+.avatar{width:18px;height:18px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex:0 0 auto}
+.badge{font-size:9px;background:var(--green50);color:var(--green);padding:1px 5px;border-radius:6px}
+.detail-hero{height:260px;display:flex;align-items:center;justify-content:center;font-size:120px;position:relative}
+.detail-body{background:#fff;border-radius:16px 16px 0 0;margin-top:-16px;padding:16px;position:relative;min-height:400px}
+.detail-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.detail-price{font-size:26px;color:var(--amber);font-weight:700;margin-bottom:10px}
+.detail-price small{font-size:13px;color:var(--muted);font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:11px;background:#F2F5F3;color:var(--muted);padding:3px 9px;border-radius:8px}
+.ai-box{background:var(--green50);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--green);margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+.section-t{font-weight:600;margin:14px 0 8px;font-size:14px}
+.desc{font-size:13px;color:var(--muted);line-height:1.7}
+.seller-card{display:flex;align-items:center;gap:10px;background:#F7F9F7;border-radius:10px;padding:10px;margin:12px 0}
+.seller-card .avatar{width:40px;height:40px;font-size:16px}
+.seller-card .n{font-weight:600}
+.seller-card .s{font-size:11px;color:var(--muted)}
+.pick{display:flex;align-items:center;gap:8px;background:#F7F9F7;border-radius:10px;padding:10px;font-size:12px;margin-bottom:12px}
+.days{display:flex;gap:8px;margin-bottom:10px}
+.day{padding:7px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff}
+.day.active{border-color:var(--green);color:var(--green);background:var(--green50);font-weight:600}
+.bottom-fixed{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:4}
+.btn{flex:1;background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.amber{background:var(--amber)}
+.btn.ghost{background:#fff;border:1px solid var(--green);color:var(--green);font-weight:500}
+.btn.sm{padding:8px 14px;font-size:13px;flex:0 0 auto}
+.total{font-size:12px;color:var(--muted)}
+.total b{color:var(--amber);font-size:18px}
+.menu-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:9px;cursor:pointer}
+.menu-item .ic{font-size:20px;width:26px;text-align:center}
+.menu-item .tx{flex:1}
+.menu-item .tx b{display:block;font-weight:500}
+.menu-item .tx small{color:var(--muted);font-size:11px}
+.menu-item .arw{color:#B9C4BE}
+.profile{display:flex;align-items:center;gap:12px;background:var(--green);color:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+.profile .big{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px}
+.profile b{font-size:17px}
+.profile small{display:block;opacity:.85;font-size:11px}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px;background:#fff;outline:none;font-family:inherit
+}
+.form-row textarea{min-height:80px;resize:vertical}
+.upload{height:130px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;background:#fff;font-size:13px;gap:6px}
+.upload .pic{font-size:52px}
+.order{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.order .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.st{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--amber50);color:var(--amber);font-weight:600}
+.st.done{background:var(--green50);color:var(--green)}
+.order .b{display:flex;gap:10px;align-items:center}
+.order .b .thumb2{width:54px;height:54px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 auto}
+.msg{display:flex;gap:8px;margin-bottom:12px}
+.msg .bub{max-width:72%;padding:9px 12px;border-radius:12px;font-size:13px;background:#fff;border:1px solid var(--line)}
+.me .me-bubble{background:var(--green);color:#fff;border:none}
+.chat-input{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line)}
+.chat-body{flex:1;overflow-y:auto;padding:14px;background:var(--bg)}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:20}
+.modal.on{display:flex}
+.modal .sheet{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:20px 18px}
+.toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(26,38,34,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;font-size:13px}
+.mini{font-size:11px;color:var(--muted)}
+.stat{display:flex;gap:10px;margin-bottom:14px}
+.stat div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--green)}
+.timeline{display:flex;gap:4px;align-items:center;margin:12px 0;font-size:11px}
+.timeline .node{flex:1;text-align:center;color:var(--muted)}
+.errc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.errc div{border-radius:10px;padding:10px;font-size:11px}
+.errc b{display:block;margin-bottom:3px}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="topbar">
+    <span class="back" id="backBtn" style="display:none" onclick="goBack()">‹</span>
+    <h1 id="title">校享仓</h1>
+    <span class="right" id="topRight"></span>
+  </div>
+  <div id="main"></div>
+  <div class="tabbar" id="tabbar">
+    <div data-tab="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10H3z"/></svg>首页</div>
+    <div data-tab="message"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>消息</div>
+    <div class="add" onclick="go('publish')">+</div>
+    <div data-tab="orders"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>订单</div>
+    <div data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+  </div>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(26,38,34,.92);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:50;display:none"></div>
+<div class="modal-mask" id="modal" style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:40;padding:24px">
+  <div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;text-align:center">
+    <div id="modalIc" style="font-size:42px;margin-bottom:8px">🤖</div>
+    <h3 id="modalT" style="font-size:17px;font-weight:600;margin-bottom:8px"></h3>
+    <p id="modalB" style="font-size:13px;color:var(--muted);line-height:1.7"></p>
+    <button class="btn" style="margin-top:16px;width:100%" onclick="closeModal()">知道了</button>
+  </div>
+</div>
+<div class="modal-mask" id="confirmModal" style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:41;padding:24px">
+  <div style="background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;text-align:center">
+    <div style="font-size:42px;margin-bottom:8px">🔄</div>
+    <h3 style="font-size:17px;font-weight:600;margin-bottom:8px">重置演示数据？</h3>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7">将清除全部测试订单、发布记录和收藏，恢复到初始的 <b>12 件商品 / 8 位用户</b> 干净状态。此操作不可撤销。</p>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn ghost" style="flex:1" onclick="closeConfirm()">取消</button>
+      <button class="btn" style="flex:1" onclick="doReset()">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 种子数据：虚拟用户 ============ */
+const USERS={
+  '林小满':{name:'林小满',初始:'满',color:'#1D9E75',school:'华东理工大学 · 大三 会计学',credit:4.9,deals:32,verified:true},
+  '陈子昂':{name:'陈子昂',初始:'昂',color:'#185FA5',school:'华东理工大学 · 大四 计算机',credit:4.8,deals:18,verified:true},
+  '苏念':{name:'苏念',初始:'念',color:'#993556',school:'华东理工大学 · 研一 设计',credit:5.0,deals:45,verified:true},
+  '王大锤':{name:'王大锤',初始:'锤',color:'#BA7517',school:'华东理工大学 · 大二 机械',credit:4.6,deals:7,verified:false},
+  '赵雨桐':{name:'赵雨桐',初始:'桐',color:'#534AB7',school:'华东理工大学 · 大三 法学',credit:4.9,deals:26,verified:true},
+  '周可乐':{name:'周可乐',初始:'乐',color:'#0F6E56',school:'华东理工大学 · 大四 金融',credit:4.7,deals:15,verified:true},
+  '吴桐':{name:'吴桐',初始:'桐',color:'#3B6D11',school:'华东理工大学 · 大一 新生',credit:4.5,deals:3,verified:false},
+  '郑一鸣':{name:'郑一鸣',初始:'鸣',color:'#993C1D',school:'华东理工大学 · 大三 化工',credit:4.8,deals:21,verified:true}
+};
+const POINTS=['六舍楼下智能柜 A 区','一食堂门口点位','图书馆东门智能柜','大学生活动中心柜','菜鸟驿站旁柜'];
+const SEED_ITEMS=[
+  {id:'p1',name:'黑色修身西装外套 L码（面试/答辩专用）',cat:'正装',mode:'rent',price:15,unit:'天',cond:'九成新',emoji:'🧥',bg:'#E8EAED',seller:'陈子昂',point:POINTS[0],
+   desc:'去年秋招面试买的，只穿过 3 次，已干洗熨烫。适合 175-180cm、偏瘦体型。附赠同色领带。面试、答辩、晚会都能用，用完不用压箱底。'},
+  {id:'p2',name:'富士 instax mini11 拍立得 + 相纸 20 张',cat:'数码',mode:'rent',price:8,unit:'天',cond:'几乎全新',emoji:'📷',bg:'#FCEBEB',seller:'苏念',point:POINTS[1],
+   desc:'毕业季拍照神器，含 20 张相纸（可另补）。自带美颜柔光，操作简单。附收纳包和相纸相册，社团活动、生日聚会、毕业照都很出片。'},
+  {id:'p3',name:'北鼎多功能电煮锅 1.5L（宿舍可用）',cat:'小家电',mode:'rent',price:5,unit:'天',cond:'八成新',emoji:'🍲',bg:'#FAEEDA',seller:'林小满',point:POINTS[0],
+   desc:'功率 600W，宿舍限电内可用不跳闸。煮面、火锅、蒸蛋都可以，含锅铲、勺子、电源线。用过一学期，干净无锈，借用请爱惜。'},
+  {id:'p4',name:'2026 考研数学一真题 + 手写错题笔记',cat:'书籍',mode:'sell',price:28,unit:'件',cond:'九成新',emoji:'📚',bg:'#E6F1FB',seller:'赵雨桐',point:POINTS[2],
+   desc:'去年上岸学长整理，含近 10 年真题 + 手写错题本 + 公式速记。笔记已复印装订成册，重点标注清晰。适合今年考数一的同学，可小刀。'},
+  {id:'p5',name:'牧高笛双人帐篷 + 天幕露营套装',cat:'露营',mode:'rent',price:20,unit:'天',cond:'九成新',emoji:'⛺',bg:'#EAF3DE',seller:'周可乐',point:POINTS[3],
+   desc:'双人帐篷 + 天幕 + 地钉 + 防风绳全套，用过 3 次，无破损无污渍。适合周末郊游、露营、音乐节。归还时请晾干收纳，押金另议。'},
+  {id:'p6',name:'军训服全套 M码（上衣+裤子+帽子）',cat:'军训',mode:'rent',price:10,unit:'天',cond:'几乎全新',emoji:'🎽',bg:'#E1F5EE',seller:'吴桐',point:POINTS[0],
+   desc:'今年新生，军训服只穿过两周，洗得干干净净。给下一届学弟学妹救急，M 码适合 165-172cm。含帽子、腰带，不含鞋。'},
+  {id:'p7',name:'小米护眼台灯 可充电折叠',cat:'小家电',mode:'rent',price:3,unit:'天',cond:'九成新',emoji:'💡',bg:'#FAEEDA',seller:'郑一鸣',point:POINTS[1],
+   desc:'宿舍熄灯后学习用，充一次电最亮档可用 8 小时，三档调光。可折叠不占地方，带夹子可夹床头。考试周借用率高，建议提前预约。'},
+  {id:'p8',name:'卡马 D1 民谣吉他 + 背包 + 拨片',cat:'乐器',mode:'rent',price:12,unit:'天',cond:'八成新',emoji:'🎸',bg:'#FBEAF0',seller:'苏念',point:POINTS[3],
+   desc:'入门级民谣吉他，弦刚换过，手感好。含背包、拨片、变调夹。适合社团招新、校园歌手赛、表白现场（笑）。不会弹也可租来当道具。'},
+  {id:'p9',name:'曼昆《经济学原理》第 8 版（微观+宏观）',cat:'书籍',mode:'sell',price:18,unit:'件',cond:'八成新',emoji:'📖',bg:'#E6F1FB',seller:'王大锤',point:POINTS[4],
+   desc:'课程教材，考完试出。无涂画、无缺页，封面有轻微折痕。两本一起出，适合 econ 小伙伴。自提可看实物，诚心要可小刀。'},
+  {id:'p10',name:'极米便携投影仪 1080P + 支架幕布',cat:'数码',mode:'rent',price:15,unit:'天',cond:'九成新',emoji:'📽️',bg:'#FCEBEB',seller:'周可乐',point:POINTS[3],
+   desc:'宿舍影院神器，1080P 清晰，自带音箱，可手机投屏。含三脚架和 60 寸幕布。周末租来看电影、球赛、剧集，比去电影院划算。归还请保留包装。'},
+  {id:'p11',name:'黑色正装皮鞋 42码（面试搭配）',cat:'正装',mode:'rent',price:8,unit:'天',cond:'九成新',emoji:'👞',bg:'#E8EAED',seller:'陈子昂',point:POINTS[0],
+   desc:'42 码，和上面那件西装是一套，鞋面干净已擦亮。适合面试、正式场合。租西装的朋友可以一起租，打包有优惠。'},
+  {id:'p12',name:' Kindle Paperwhite 4 电子书阅读器',cat:'书籍',mode:'sell',price:220,unit:'件',cond:'八成新',emoji:'📱',bg:'#E6F1FB',seller:'赵雨桐',point:POINTS[2],
+   desc:'自用两年，屏幕无划痕，电池健康。含原装保护套。看小说、论文 PDF 都很方便，护眼不伤视力。因为换了新款所以出，价格可聊。'}
+];
+const SEED_CHATS=[
+  {id:'c1',who:'苏念',last:'拍立得这周末还租吗？',time:'10:24',unread:1},
+  {id:'c2',who:'陈子昂',last:'西装已经洗干净啦，随时可取',time:'昨天',unread:0},
+  {id:'c3',who:'校享仓助手',last:'欢迎使用校享仓，有问题随时问我～',time:'周一',unread:0}
+];
+/* ============ 状态与存储 ============ */
+const KEY='xiaoxiangcang_v1';
+let S;
+function seed(){
+  S={items:JSON.parse(JSON.stringify(SEED_ITEMS)),orders:[],favs:[],chats:JSON.parse(JSON.stringify(SEED_CHATS)),
+     user:{name:'我',初始:'我',color:'#0F6E56',verified:false,balance:500,credits:0,
+           earnings:[{t:'寄售成交 · 曼昆经济学原理',v:18,d:'12-12'},{t:'出租收入 · 小米台灯 3 天',v:9,d:'12-08'},{t:'寄售成交 · 考研真题',v:28,d:'11-30'}]},
+     msgs:{c1:[{me:false,t:'你好，拍立得这周末还租吗？我想借周五周六两天。',time:'10:23'},{me:true,t:'在的，周末可以！你下单选「租 3 天」就行，我给你留着～',time:'10:24'}],
+           c2:[{me:false,t:'西装已经洗干净啦，随时可取',time:'昨天 18:02'}],
+           c3:[{me:false,t:'欢迎使用校享仓，有问题随时问我～',time:'周一 09:00'}],
+           ai:[{me:false,t:'你好，我是校享仓 AI 客服 🤖 关于租期、取件、退款、估价的问题都可以问我。',time:'现在'}]}};
+  save();
+}
+function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);return}}catch(e){}seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ============ 路由 ============ */
+let stack=[],cur='home',ctx={},filterCat='',filterMode='',searchKw='';
+const ROOT=['home','message','orders','me'];
+function go(page,data){stack.push({p:cur,c:ctx});cur=page;ctx=data||{};render()}
+function goTab(tab){stack=[];cur=tab;ctx={};render()}
+function goBack(){if(stack.length){const x=stack.pop();cur=x.p;ctx=x.c;render()}else goTab('home')}
+function render(){
+  document.querySelectorAll('.tabbar div[data-tab]').forEach(d=>d.classList.toggle('active',d.dataset.tab===cur));
+  document.getElementById('backBtn').style.display=stack.length?'block':'none';
+  const titles={home:'校享仓',message:'消息',orders:'我的订单',me:'我的',detail:'商品详情',publish:'发布闲置',
+    confirm:'确认订单',chat:'会话',myitems:'我的发布',favs:'我的收藏',wallet:'我的钱包',verify:'学生认证',search:'搜索'};
+  document.getElementById('title').textContent=titles[cur]||'校享仓';
+  document.getElementById('topRight').textContent=cur==='home'?'华东理工·徐汇':'';
+  const m=document.getElementById('main');
+  const fn={home:vHome,message:vMessage,orders:vOrders,me:vMe,detail:vDetail,publish:vPublish,confirm:vConfirm,
+    chat:vChat,myitems:vMyItems,favs:vFavs,wallet:vWallet,verify:vVerify,search:vSearch}[cur];
+  m.innerHTML=fn?fn(ctx):'<div class="empty">页面不存在</div>';
+  m.scrollTop=0;
+}
+/* ============ 视图 ============ */
+function avatar(u){return `<span class="avatar" style="background:${u.color}">${u.初始}</span>`}
+function itemCard(it){
+  const fav=S.favs.includes(it.id);
+  const u=USERS[it.seller]||S.user;
+  return `<div class="item" onclick="go('detail',{id:'${it.id}'})">
+    <div class="thumb" style="background:${it.bg}"><span class="tag">${it.mode==='rent'?'短租':'寄售'}</span>
+      <span class="fav ${fav?'on':''}" onclick="event.stopPropagation();toggleFav('${it.id}')">${fav?'♥':'♡'}</span>${it.emoji}</div>
+    <div class="body"><div class="name">${it.name}</div>
+      <div class="row"><span class="price">¥${it.price}<small>/${it.unit}</small></span><span class="cond">${it.cond}</span></div>
+      <div class="seller">${avatar(u)}${it.seller}${u.verified?'<span class="badge">已认证</span>':''}</div>
+    </div></div>`;
+}
+function filtered(){return S.items.filter(it=>{
+  if(filterMode&&it.mode!==filterMode)return false;
+  if(filterCat&&it.cat!==filterCat)return false;
+  if(searchKw&&!it.name.includes(searchKw)&&!it.cat.includes(searchKw))return false;
+  return true;})}
+function vHome(){
+  const cats=[['正装','🧥'],['数码','📷'],['小家电','💡'],['书籍','📚'],['运动','⚽'],['露营','⛺'],['军训','🎽'],['乐器','🎸'],['其他','📦']];
+  return `<div class="wrap">
+    <div class="searchbar" onclick="go('search')"><input placeholder="搜一搜：正装、拍立得、电煮锅…" readonly style="cursor:pointer"><button>搜索</button></div>
+    <div class="banner"><h2>让闲置流动，让校园更轻</h2><p>短租 · 寄售 · 楼下自提　一件物品，两次生命</p><div class="deco">♻️</div></div>
+    <div class="cats">${cats.map(c=>`<div class="cat" onclick="filterCat='${c[0]}';render()"><span class="ic">${c[1]}</span><span>${c[0]}</span></div>`).join('')}</div>
+    <div class="seg"><div class="${filterMode===''?'active':''}" onclick="filterMode='';render()">全部</div>
+      <div class="${filterMode==='rent'?'active':''}" onclick="filterMode='rent';render()">短租</div>
+      <div class="${filterMode==='sell'?'active':''}" onclick="filterMode='sell';render()">寄售</div></div>
+    ${filterCat?`<div style="font-size:12px;color:var(--muted);margin-bottom:8px">
+      <span>正在看：${filterCat}</span> <span style="color:var(--green);cursor:pointer" onclick="filterCat='';render()">清除 ✕</span></div>`:''}
+    <div class="grid">${filtered().map(itemCard).join('')||'<div class="empty">没有找到相关物品</div>'}</div>
+  </div>`;
+}
+function vSearch(){
+  return `<div class="wrap"><div class="searchbar"><input id="kw" placeholder="输入关键词" value="${searchKw}" autofocus>
+    <button onclick="searchKw=document.getElementById('kw').value;goBack();render()">搜索</button></div>
+    <div class="mini" style="margin-bottom:10px">热门搜索：正装　拍立得　电煮锅　考研资料　帐篷</div>
+    <div class="grid">${filtered().map(itemCard).join('')}</div>
+    <button class="btn ghost" style="width:100%;margin-top:14px" onclick="searchKw='';goBack()">清除搜索</button></div>`;
+}
+function vDetail(c){
+  const it=S.items.find(x=>x.id===c.id);if(!it)return '<div class="empty">物品不存在</div>';
+  const u=USERS[it.seller]||S.user;
+  window._days=1;
+  const daysHtml=it.mode==='rent'?`<div class="section-t">选择租期</div><div class="days">
+      ${[1,3,7,30].map(d=>`<div class="day ${d===1?'active':''}" onclick="pickDay(${d},${it.price})">${d}天</div>`).join('')}</div>`:'';
+  return `<div class="detail-hero" style="background:${it.bg}">${it.emoji}</div>
+   <div class="detail-body">
+     <div class="detail-title">${it.name}</div>
+     <div class="detail-price">¥${it.price}<small>/${it.unit}</small></div>
+     <div class="chips"><span class="chip">${it.cond}</span><span class="chip">${it.cat}</span>
+       <span class="chip">${it.mode==='rent'?'按天租':'一次性买断'}</span></div>
+     <div class="ai-box"><span>🤖</span><span><b>AI 智能估价</b><br>该物品建议价 ¥${it.price}，合理区间 ¥${Math.round(it.price*0.8)}–${Math.round(it.price*1.25)}，当前定价合理。</span></div>
+     <div class="seller-card">${avatar(u)}<div style="flex:1"><div class="n">${it.seller} ${u.verified?'<span class="badge">已认证</span>':''}</div>
+       <div class="s">${u.school} · 信用 ${u.credit} · 成交 ${u.deals} 笔</div></div><span style="color:var(--muted)">›</span></div>
+     <div class="pick">📍 自提点：${it.point}　<span style="color:var(--green);margin-left:auto" onclick="toast('地图功能原型中，试点期开放')">查看</span></div>
+     <div class="section-t">物品描述</div><div class="desc">${it.desc}</div>
+     ${daysHtml}
+     <div style="height:70px"></div>
+   </div>
+   <div class="bottom-fixed">
+     <div style="text-align:center;cursor:pointer;width:44px" onclick="toggleFav('${it.id}')"><div style="font-size:20px;color:${S.favs.includes(it.id)?'#E74C3C':'var(--muted)'}">${S.favs.includes(it.id)?'♥':'♡'}</div><div class="mini">收藏</div></div>
+     <div style="text-align:center;cursor:pointer;width:56px" onclick="goChat('${it.seller}')"><div style="font-size:19px">💬</div><div class="mini">联系</div></div>
+     <div class="total" style="flex:1;text-align:right">合计 <b id="tot">${it.mode==='rent'?'¥'+it.price:'¥'+it.price}</b><div class="mini">${it.mode==='rent'?'1 天':'一次性买断'}</div></div>
+     <button class="btn amber" style="flex:0 0 120px" onclick="go('confirm',{id:'${it.id}',days:window._days})">${it.mode==='rent'?'立即租用':'立即购买'}</button>
+   </div>`;
+}
+function pickDay(d,price){window._days=d;
+  document.querySelectorAll('.day').forEach(x=>x.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tot').textContent='¥'+(price*d);
+  document.querySelector('.total .mini').textContent=d+' 天';}
+function vConfirm(c){
+  const it=S.items.find(x=>x.id===c.id);if(!it)return '<div class="empty">物品不存在</div>';
+  const total=it.price*(it.mode==='rent'?(c.days||1):1);
+  return `<div class="wrap">
+    <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;display:flex;gap:12px">
+      <div style="width:70px;height:70px;border-radius:8px;background:${it.bg};display:flex;align-items:center;justify-content:center;font-size:38px">${it.emoji}</div>
+      <div><div style="font-weight:600;margin-bottom:4px">${it.name}</div><div class="mini">${it.mode==='rent'?'租期 '+(c.days||1)+' 天 × ¥'+it.price:'买断价'}</div>
+      <div style="color:var(--amber);font-weight:700;font-size:18px;margin-top:4px">¥${total}</div></div></div>
+    <div class="form-row"><label>取件方式</label><select id="pickSel">${POINTS.map(p=>`<option>${p}</option>`).join('')}</select></div>
+    <div class="form-row"><label>支付方式</label><select id="paySel"><option>校享仓余额（¥${S.user.balance}）</option><option>微信支付（原型）</option></select></div>
+    <div class="ai-box"><span>🛡️</span><span>平台担保交易：确认取件后资金才划给卖家，全程可追溯。</span></div>
+    <div class="bottom-fixed"><div class="total" style="flex:1">实付 <b>¥${total}</b></div>
+      <button class="btn amber" style="flex:0 0 150px" onclick="pay('${it.id}',${total},${c.days||1},document.getElementById('pickSel').value)">确认支付</button></div>
+  </div>`;
+}
+function vPublish(){
+  return `<div class="wrap"><div class="ai-box"><span>✨</span><span>拍照上传，AI 帮你定价。发布后可被全校同学看到。</span></div>
+    <div class="upload" onclick="toast('原型环境：点击即模拟选中一张物品照片')"><div class="pic" id="upPic">📷</div><div id="upTxt">点击上传物品照片</div></div>
+    <div style="margin:14px 0;text-align:center"><button class="btn ghost sm" onclick="aiEstimate()">🤖 AI 智能估价</button></div>
+    <div class="form-row"><label>物品名称</label><input id="fName" placeholder="如：黑色修身西装外套 L码"></div>
+    <div class="form-row"><label>物品分类</label><select id="fCat">${['正装','数码','小家电','书籍','运动','露营','军训','乐器','其他'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div class="form-row"><label>交易方式</label><select id="fMode"><option value="rent">短时租赁（按天计价）</option><option value="sell">闲置寄售（一次性卖出）</option></select></div>
+    <div class="form-row"><label>成色</label><select id="fCond"><option>几乎全新</option><option>九成新</option><option>八成新</option><option>明显使用</option></select></div>
+    <div class="form-row"><label>价格（短租填每天多少元 / 寄售填总价）</label><input id="fPrice" type="number" placeholder="AI 估价后自动填入"></div>
+    <div class="form-row"><label>自提点</label><select id="fPoint">${POINTS.map(p=>`<option>${p}</option>`).join('')}</select></div>
+    <div class="form-row"><label>描述</label><textarea id="fDesc" placeholder="说一下使用场景、规格、为什么出借…"></textarea></div>
+    <button class="btn" style="width:100%" onclick="doPublish()">确认发布</button>
+  </div>`;
+}
+function vMessage(){
+  return `<div class="wrap"><div class="menu-item" onclick="goChat('ai')" style="border-color:var(--green)">
+      <span class="ic">🤖</span><div class="tx"><b>校享仓 AI 客服</b><small>租期 / 取件 / 退款 / 估价，随时问我</small></div><span class="arw">›</span></div>
+    <div class="section-t">最近会话</div>
+    ${S.chats.map(c=>{const u=c.who==='校享仓助手'?{name:'校享仓助手',初始:'仓',color:'#0F6E56'}:USERS[c.who];
+      return `<div class="menu-item" onclick="goChat('${c.who}')">${avatar(u)}<div class="tx"><b>${c.who}</b><small>${c.last}</small></div>
+        <span class="mini">${c.time}</span>${c.unread?`<span style="background:var(--red);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center">${c.unread}</span>`:''}</div>`}).join('')}
+  </div>`;
+}
+function vChat(c){
+  const who=c.who;const ms=S.msgs[who]||[{me:false,t:'你好，有什么可以帮你？',time:'现在'}];
+  return `<div class="chat-body" id="chatBody">${ms.map(m=>`<div class="msg" style="${m.me?'justify-content:flex-end':''}">
+      <div class="bub ${m.me?'me-bubble':''}">${m.t}<div class="mini" style="text-align:right;opacity:.6;margin-top:3px">${m.time}</div></div></div>`).join('')}</div>
+    <div class="chat-input"><input id="chatIn" style="flex:1;border:1px solid var(--line);border-radius:18px;padding:9px 12px;outline:none" placeholder="输入消息…">
+      <button class="btn sm" onclick="sendChat('${who}')">发送</button></div>`;
+}
+function vMe(){
+  const u=S.user;
+  return `<div class="wrap"><div class="profile"><div class="big">${u.初始}</div><div><b>${u.name}</b>
+      <small>${u.verified?'✓ 已认证学生 · 华东理工大学':'未认证 · 点击右侧完成认证'}</small>
+      <small>信用 5.0 · 成交 ${u.credits} 笔</small></div>
+      <span style="margin-left:auto;cursor:pointer;font-size:12px" onclick="go('verify')">${u.verified?'已认证':'去认证 ›'}</span></div>
+    <div class="stat"><div><b>${u.balance}</b><span class="mini">钱包余额（元）</span></div>
+      <div><b>${S.user.earnings.length}</b><span class="mini">收益笔数</span></div>
+      <div><b>${S.favs.length}</b><span class="mini">收藏物品</span></div></div>
+    <div class="menu-item" onclick="go('myitems')"><span class="ic">📦</span><div class="tx"><b>我的发布</b><small>管理你上架的物品</small></div><span class="arw">›</span></div>
+    <div class="menu-item" onclick="go('favs')"><span class="ic">♥</span><div class="tx"><b>我的收藏</b><small>${S.favs.length} 件心动物品</small></div><span class="arw">›</span></div>
+    <div class="menu-item" onclick="go('wallet')"><span class="ic">💰</span><div class="tx"><b>收益与钱包</b><small>查看余额与收益明细</small></div><span class="arw">›</span></div>
+    <div class="menu-item" onclick="go('verify')"><span class="ic">🎓</span><div class="tx"><b>学生身份认证</b><small>认证后交易更受信任</small></div><span class="arw">›</span></div>
+    <div class="menu-item" onclick="openConfirm()" style="margin-top:18px;border-color:var(--green);background:var(--green50)"><span class="ic">🔄</span><div class="tx"><b style="color:var(--green)">重置演示数据</b><small>路演前一键恢复初始 12 件商品</small></div><span class="arw" style="color:var(--green)">›</span></div>
+    <div style="text-align:center;color:#A9B4AE;font-size:11px;margin-top:24px">校享仓 · 校园闲置循环 v1.0<br>创新管理课程项目原型</div>
+  </div>`;
+}
+function vMyItems(){
+  const mine=S.items.filter(i=>i.seller==='我');
+  return `<div class="wrap">${mine.length?mine.map(i=>`<div class="order"><div class="b">
+      <div class="thumb2" style="background:${i.bg}">${i.emoji}</div><div style="flex:1"><b style="font-size:13px">${i.name}</b>
+      <div class="mini">¥${i.price}/${i.unit} · ${i.mode==='rent'?'短租':'寄售'} · ${i.cond}</div></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" onclick="toast('编辑功能原型中')">编辑</button>
+      <button class="btn ghost sm" style="color:var(--red);border-color:var(--red)" onclick="offShelf('${i.id}')">下架</button></div></div>`).join(''):
+      '<div class="empty">你还没有发布物品<br><br><button class="btn sm" onclick="go(\'publish\')">去发布第一件</button></div>'}</div>`;
+}
+function vFavs(){
+  const list=S.items.filter(i=>S.favs.includes(i.id));
+  return `<div class="wrap">${list.length?`<div class="grid">${list.map(itemCard).join('')}</div>`:'<div class="empty">还没有收藏，去首页逛逛吧</div>'}</div>`;
+}
+function vOrders(){
+  const map={'待取件':'','使用中':'','待归还':'','已完成':'done'};
+  return `<div class="wrap">${S.orders.length?S.orders.map(o=>{const it=S.items.find(x=>x.id===o.itemId)||{emoji:'📦',bg:'#EEE',name:o.name,price:o.price,unit:o.unit,mode:o.mode};
+    return `<div class="order"><div class="h"><span>订单号 ${o.id}</span><span class="st ${map[o.status]||''}">${o.status}</span></div>
+      <div class="b"><div class="thumb2" style="background:${it.bg}">${it.emoji}</div><div style="flex:1">
+        <b style="font-size:13px">${it.name}</b><div class="mini">${it.mode==='rent'?'租期 '+o.days+' 天':'买断'} · ¥${o.total}</div>
+        <div class="mini">取件：${o.point}</div></div></div>
+      ${o.status!=='已完成'?`<div style="margin-top:10px;text-align:right"><button class="btn sm" onclick="nextOrder('${o.id}')">${o.status==='待取件'?'确认取件':o.status==='使用中'?'开始使用':'确认归还'}</button></div>`:'<div class="mini" style="margin-top:10px;text-align:right">订单已完成 ✓</div>'}
+    </div>`}).join(''):'<div class="empty">还没有订单<br><br>去首页租一件试试吧</div>'}</div>`;
+}
+function vWallet(){
+  return `<div class="wrap"><div class="profile" style="margin-bottom:14px"><div class="big">💰</div><div><b>¥${S.user.balance}</b><small>可用余额</small></div></div>
+    <div class="section-t">收益明细</div>
+    ${S.user.earnings.map(e=>`<div class="menu-item"><span class="ic">↗</span><div class="tx"><b>${e.t}</b><small>${e.d}</small></div><b style="color:var(--green)">+¥${e.v}</b></div>`).join('')}
+  </div>`;
+}
+function vVerify(){
+  return `<div class="wrap"><div class="ai-box"><span>🎓</span><span>学生认证后可提升信用、解锁更多 Goods，也让交易对方更放心。</span></div>
+    <div class="form-row"><label>姓名</label><input id="vName" placeholder="请输入真实姓名"></div>
+    <div class="form-row"><label>学号后四位</label><input id="vNo" placeholder="如 1024" maxlength="4"></div>
+    <div class="upload" onclick="toast('原型环境：点击即模拟上传学生证')"><div class="pic">🎓</div><div>上传学生证照片</div></div>
+    <button class="btn" style="width:100%;margin-top:16px" onclick="doVerify()">提交认证</button>
+  </div>`;
+}
+/* ============ 交互 ============ */
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>e.style.display='none',1800)}
+function showModal(ic,t,b){document.getElementById('modalIc').textContent=ic;document.getElementById('modalT').textContent=t;document.getElementById('modalB').innerHTML=b;document.getElementById('modal').style.display='flex'}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function openConfirm(){document.getElementById('confirmModal').style.display='flex'}
+function closeConfirm(){document.getElementById('confirmModal').style.display='none'}
+function doReset(){
+  closeConfirm();
+  try{localStorage.removeItem(KEY)}catch(e){}
+  seed();
+  stack=[];cur='home';ctx={};filterCat='';filterMode='';searchKw='';
+  render();
+  toast('已恢复初始演示数据 ✓');
+}
+function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0){S.favs.splice(i,1);toast('已取消收藏')}else{S.favs.push(id);toast('已加入收藏 ❤️')}save();render()}
+function pay(id,total,days,point){
+  if(S.user.balance<total){toast('余额不足，原型环境请选微信支付');return}
+  S.user.balance-=total;
+  const it=S.items.find(x=>x.id===id);
+  S.orders.unshift({id:'O'+Date.now().toString().slice(-6),itemId:id,name:it.name,price:it.price,unit:it.unit,mode:it.mode,
+    days:days,total:total,point:point,status:'待取件',time:new Date().toLocaleString('zh-CN')});
+  S.user.credits++;
+  save();toast('支付成功，订单已生成');goTab('orders');
+}
+function nextOrder(id){const o=S.orders.find(x=>x.id===id);const seq=['待取件','使用中','待归还','已完成'];
+  o.status=seq[seq.indexOf(o.status)+1]||'已完成';save();toast('状态已更新：'+o.status);render()}
+function offShelf(id){S.items=S.items.filter(x=>x.id!==id);save();toast('已下架');render()}
+function aiEstimate(){
+  const cat=document.getElementById('fCat').value;
+  const base={'正装':15,'数码':12,'小家电':6,'书籍':20,'运动':15,'露营':20,'军训':10,'乐器':15,'其他':10}[cat]||10;
+  const lo=Math.round(base*0.8),hi=Math.round(base*1.3);
+  document.getElementById('fPrice').value=base;
+  showModal('🤖','AI 智能估价结果',`根据「${cat}」类目近期成交数据，建议定价：<br><b style="color:#BA7517;font-size:18px">¥${base}</b><br>合理区间 ¥${lo}–${hi}。已为你自动填入。`);
+}
+function doPublish(){
+  const name=document.getElementById('fName').value.trim();
+  const price=Number(document.getElementById('fPrice').value);
+  if(!name){toast('请填写物品名称');return}if(!price){toast('请先填写价格，或用 AI 估价');return}
+  const cat=document.getElementById('fCat').value,mode=document.getElementById('fMode').value;
+  const emo={'正装':'🧥','数码':'📷','小家电':'💡','书籍':'📚','运动':'⚽','露营':'⛺','军训':'🎽','乐器':'🎸','其他':'📦'}[cat]||'📦';
+  const bg={'正装':'#E8EAED','数码':'#FCEBEB','小家电':'#FAEEDA','书籍':'#E6F1FB','露营':'#EAF3DE','乐器':'#FBEAF0'}[cat]||'#E1F5EE';
+  S.items.unshift({id:'p'+Date.now(),name,cat,mode,price,unit:mode==='rent'?'天':'件',
+    cond:document.getElementById('fCond').value,emoji:emo,bg,seller:'我',point:document.getElementById('fPoint').value,
+    desc:document.getElementById('fDesc').value||'（暂无描述）'});
+  save();toast('发布成功！物品已上架');go('myitems');
+}
+function doVerify(){
+  const n=document.getElementById('vName').value.trim(),no=document.getElementById('vNo').value.trim();
+  if(!n||no.length<4){toast('请填写姓名和学号后四位');return}
+  S.user.verified=true;S.user.name=n;save();toast('认证成功，你已成为可信用户');goTab('me');
+}
+function goChat(who){
+  if(who!=='ai'&&!S.msgs[who])S.msgs[who]=[{me:false,t:'你好，关于这件物品有什么想问的？',time:'现在'}];
+  go('chat',{who});
+}
+function sendChat(who){
+  const inp=document.getElementById('chatIn'),q=inp.value.trim();if(!q)return;
+  if(!S.msgs[who])S.msgs[who]=[];
+  S.msgs[who].push({me:true,t:q,time:'现在'});
+  if(who==='ai')S.msgs[who].push({me:false,t:aiAnswer(q),time:'现在'});
+  else S.msgs[who].push({me:false,t:'收到啦，我稍后回复你～（原型自动回复）',time:'现在'});
+  inp.value='';save();render();setTimeout(()=>{const b=document.getElementById('chatBody');if(b)b.scrollTop=b.scrollHeight},50);
+}
+function aiAnswer(q){
+  if(/租|天|期|多久/.test(q))return '校享仓支持 1 / 3 / 7 / 30 天灵活租期，在商品详情页选择天数即可实时计算总价。长期使用建议选 7 天或 30 天，更划算～';
+  if(/取|点|在哪|自提|地点/.test(q))return '下单时可选择宿舍楼下的自提点，目前有六舍、一食堂、图书馆东门、活动中心、菜鸟驿站旁 5 个点位。支付成功后按提示前往取件即可。';
+  if(/退|取消|退款|归还/.test(q))return '未取件前可在「我的订单」取消；取件后在订单页点「确认归还」，平台会在查验后结算。押金和异常问题由平台担保，可放心。';
+  if(/估价|多少钱|价格|定价/.test(q))return '在发布页点「AI 智能估价」，系统会根据类目近期成交数据给出建议价和合理区间，并自动填入，非常方便～';
+  if(/认证|学生|信用/.test(q))return '在「我的 → 学生认证」填写姓名和学号后四位即可完成认证，认证后信用更高，交易也更受信任。';
+  return '我是校享仓 AI 客服 🤖 我可以帮你解答租期、自提点、退款规则、AI 估价和学生认证等问题，试着问我吧～';
+}
+/* ============ 启动 ============ */
+load();render();
+document.querySelectorAll('.tabbar div[data-tab]').forEach(d=>d.onclick=()=>goTab(d.dataset.tab));
+</script>
+</body>
+</html>
